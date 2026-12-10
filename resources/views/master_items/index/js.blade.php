@@ -3,15 +3,28 @@
 <script src="https://cdn.datatables.net/1.12.1/js/dataTables.bootstrap5.min.js"></script>
 
 <script>
-    var start_date = '';
-    var end_date = '';
-    var data_per_fetch = 500;
-    var data_fetched = 0;
-
     $(document).ready(function() {
         $('#table').DataTable({
             searching: false,
             order: [[0, 'desc']],
+            columnDefs: [{
+                targets: [3, 4],
+                // hanya format tampilan; nilai mentah tetap dipakai untuk sorting & filter
+                render: function(data, type) {
+                    if (type !== 'display' || data === null || data === '') return data;
+                    return Number(data).toLocaleString('id-ID');
+                }
+            }],
+            language: {
+                emptyTable: 'Belum ada data',
+                zeroRecords: 'Data tidak ditemukan',
+                info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                infoEmpty: 'Tidak ada data',
+                infoFiltered: '(difilter dari _MAX_ total data)',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                search: 'Cari:',
+                paginate: { first: 'Awal', last: 'Akhir', next: 'Berikutnya', previous: 'Sebelumnya' }
+            },
         });
         getData()
     });
@@ -20,8 +33,16 @@
         getData()
     })
 
+    $('#btn-reset-filter').click(function() {
+        $('#filter-kode').val('')
+        $('#filter-nama').val('')
+        $('#filter-harga-min').val('')
+        $('#filter-harga-max').val('')
+        getData()
+    })
+
     function getData(){
-        
+
         $('#loading-filter').show();
         var dataTableObj = $('#table').DataTable();
         var filter_kode = $('#filter-kode').val()
